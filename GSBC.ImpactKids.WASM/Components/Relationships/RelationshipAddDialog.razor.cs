@@ -30,11 +30,23 @@ public partial class RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAd
     [Parameter]
     public object? EntityBeingAddedTo { get; set; }
 
+    /**
+     * Replaces the search box with a custom way of choosing the entity to add.
+     */
+    [Parameter]
+    public RenderFragment<RelationshipPicker<EntityToAdd>>? Picker { get; set; }
+
     private EntityToAdd? _entityToAdd;
 
     private void EntitySelected(EntityToAdd entity)
     {
         _entityToAdd = entity;
+    }
+
+    private void PickerSelected(EntityToAdd? entity)
+    {
+        _entityToAdd = entity;
+        StateHasChanged();
     }
 
     private Task<IEnumerable<EntityToAdd>> EntitySearch(string? search, CancellationToken token = default)
@@ -84,7 +96,8 @@ public partial class RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAd
         string?                                                           helperText,
         Func<EntityToAdd?, string?>                                       getSearchDisplayFunc,
         Func<string?, IEnumerable<EntityToAdd>, IEnumerable<EntityToAdd>> searchFunc,
-        object?                                                           entityBeingAddedTo
+        object?                                                           entityBeingAddedTo,
+        RenderFragment<RelationshipPicker<EntityToAdd>>?                  picker = null
     )
     {
         DialogParameters<RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAdd>> parameters = new()
@@ -93,7 +106,8 @@ public partial class RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAd
             { x => x.GetSearchDisplayFunc, getSearchDisplayFunc },
             { x => x.SearchFunc, searchFunc },
             { x => x.EntityBeingAddedTo, entityBeingAddedTo },
-            { x => x.HelperText, helperText }
+            { x => x.HelperText, helperText },
+            { x => x.Picker, picker }
         };
         DialogOptions options = new()
         {
@@ -105,3 +119,12 @@ public partial class RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAd
         return await reference.Result;
     }
 }
+
+/**
+ * Handed to a <see cref="RelationshipAddDialog{FirstEntity,SecondEntity,EntityToAdd}.Picker" />:
+ * the entity currently chosen, and how to choose another.
+ */
+public record RelationshipPicker<EntityToAdd>(
+    EntityToAdd?         Selected,
+    Action<EntityToAdd?> Select
+);

@@ -29,15 +29,7 @@ public partial class MemoryVerseOverview
 
         search = search?.Replace("/", " "); // makes date searching match better
 
-        AsyncData<MemoryVerseList> memoryVerseList =
-            MemoryVerseListsStore.GetState().First(x => x.Id == Entity.Data.MemoryVerseListId);
-
-        if (memoryVerseList.HasData && memoryVerseList.Data!.SchoolTermId != null)
-        {
-            enumerable = enumerable.Where(x => x.SchoolTermId == memoryVerseList.Data.SchoolTermId);
-        }
-
-        return enumerable
+        return FilterToTerm(enumerable)
             .ExceptBy(Entity.Data.ServiceIds, x => x.Id)
             .OrderByDescending(x => x.LocalDate)
             .FuzzySearch(
@@ -52,6 +44,27 @@ public partial class MemoryVerseOverview
                     x => x.LocalDate.ToString("yyyy"),
                 ]
             ).Take(5);
+    }
+
+    private IEnumerable<Service> TermServices() => ServicesStore.GetState().Entities.HasData
+        ? FilterToTerm(ServicesStore.GetState().Entities.Data!)
+        : [];
+
+    // services in the memory verse list's school term, when it has one
+    private IEnumerable<Service> FilterToTerm(IEnumerable<Service> services)
+    {
+        if (Entity.Data == null)
+            return [];
+
+        AsyncData<MemoryVerseList> memoryVerseList =
+            MemoryVerseListsStore.GetState().First(x => x.Id == Entity.Data.MemoryVerseListId);
+
+        if (memoryVerseList.HasData && memoryVerseList.Data!.SchoolTermId != null)
+        {
+            services = services.Where(x => x.SchoolTermId == memoryVerseList.Data.SchoolTermId);
+        }
+
+        return services;
     }
 
     private IEnumerable<BibleVerse> BibleVerseSearch(string? search, IEnumerable<BibleVerse> enumerable)

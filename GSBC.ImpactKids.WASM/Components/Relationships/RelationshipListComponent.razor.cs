@@ -37,6 +37,13 @@ public partial class RelationshipListComponent<FirstEntity, SecondEntity, Entity
     [Parameter]
     public required Func<string?, IEnumerable<EntityToAdd>, IEnumerable<EntityToAdd>> SearchFunc { get; set; }
 
+    /**
+     * Replaces the add dialog's search box, see
+     * <see cref="RelationshipAddDialog{FirstEntity,SecondEntity,EntityToAdd}.Picker" />.
+     */
+    [Parameter]
+    public RenderFragment<RelationshipPicker<EntityToAdd>>? DialogPicker { get; set; }
+
     private async Task AddEntityDialog() => await RelationshipAddDialog<FirstEntity, SecondEntity, EntityToAdd>.Open(
         DialogService,
         $"Add {EntityToAddLabel ?? "Relationship"}",
@@ -44,7 +51,8 @@ public partial class RelationshipListComponent<FirstEntity, SecondEntity, Entity
         DialogHelperText,
         GetSearchDisplayFunc,
         SearchFunc,
-        Entity
+        Entity,
+        DialogPicker
     );
 
     private Guid GetFirstEntityId(Guid id) => Entity is FirstEntity entityBeingAddedTo

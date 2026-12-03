@@ -1,0 +1,51 @@
+@inject IRefreshableStore<ServiceType> ServiceTypesStore
+
+<div class="service-calendar-picker">
+    <MudStack Row AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-2">
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                       Size="Size.Small"
+                       aria-label="Previous month"
+                       OnClick="@(() => ChangeMonth(-1))"/>
+        <MudText Typo="Typo.subtitle1">@_month.ToString("MMMM yyyy")</MudText>
+        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                       Size="Size.Small"
+                       aria-label="Next month"
+                       OnClick="@(() => ChangeMonth(1))"/>
+    </MudStack>
+
+    <div class="picker-grid">
+        @foreach (DayOfWeek day in Enum.GetValues<DayOfWeek>())
+        {
+            <MudText Typo="Typo.caption" Align="Align.Center" Class="weekday">@day.ToString()[..3]</MudText>
+        }
+        @foreach (DateTime day in Days)
+        {
+            <div class="@DayClass(day)">
+                <MudText Typo="Typo.caption" Class="day-number">@day.Day</MudText>
+                @foreach (Service service in ServicesOn(day))
+                {
+                    bool disabled = IsDisabled(service);
+                    <button type="button"
+                            class="@ServiceClass(service, disabled)"
+                            style="@ServiceStyle(service)"
+                            disabled="@disabled"
+                            title="@ServiceTitle(service, disabled)"
+                            @onclick="@(() => Select(service))">
+                        @ServiceName(service)
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <MudText Typo="Typo.body2" Class="mt-2 mud-text-secondary" Style="min-height: 1.5em">
+        @if (Value != null)
+        {
+            @($"Selected: {Value.GetSearchDisplayName()}")
+        }
+        else if (HelperText != null)
+        {
+            @HelperText
+        }
+    </MudText>
+</div>
