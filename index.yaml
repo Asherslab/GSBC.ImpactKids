@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   impact-kids-app:
   - apiVersion: v2
+    created: "2026-12-03T02:52:19.282773252Z"
+    description: Aspire Helm Chart
+    digest: 13aa03f8ca85a6c728e0bee166f28cd4c7cb0bb0d383ff8debfd5692abf70927
+    keywords:
+    - aspire
+    - kubernetes
+    kubeVersion: '>= 1.18.0-0'
+    name: impact-kids-app
+    type: application
+    urls:
+    - https://github.com/Asherslab/GSBC.ImpactKids/releases/download/impact-kids-app-0.0.176/impact-kids-app-0.0.176.tgz
+    version: 0.0.176
+  - apiVersion: v2
     created: "2026-11-02T05:10:13.651796596Z"
     description: Aspire Helm Chart
     digest: fec5516de011c41bb258e6569e16f65e1315d723fd3b6a957b7136534caa5c85
@@ -2237,4 +2250,4 @@ entries:
     urls:
     - https://github.com/Asherslab/GSBC.ImpactKids/releases/download/impact-kids-app-0.0.2/impact-kids-app-0.0.2.tgz
     version: 0.0.2
-generated: "2026-11-02T05:10:13.652838508Z"
+generated: "2026-12-03T02:52:19.283441111Z"
