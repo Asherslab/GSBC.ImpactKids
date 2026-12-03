@@ -1,4 +1,5 @@
 @using GSBC.ImpactKids.WASM.Components.Relationships
+@using GSBC.ImpactKids.WASM.Features.Calendar.Components
 @inherits DisplayComponent<MemoryVerse>
 @inject IRefreshableStore<Service>         ServicesStore
 @inject IRefreshableStore<MemoryVerseList> MemoryVerseListsStore
@@ -21,13 +22,21 @@
             EntityToAddLabel="Service"
             ListFilter="@(x => Entity.Data?.ServiceIds.Contains(x.Id) ?? false)"
             GetSearchDisplayFunc="@(x => x?.GetSearchDisplayName())"
-            SearchFunc="@ServiceSearch"
-            DialogHelperText="Services are filtered by the Memory Verse's List's School Term"
-
-            Context="serviceCtx">
-            <MudItem xs="12">
-                <ServiceDisplay Id="serviceCtx.Id" AllowDeleting OnDelete="serviceCtx.Component.RemoveEntity"/>
-            </MudItem>
+            SearchFunc="@ServiceSearch">
+            <DialogPicker Context="picker">
+                <ServiceCalendarPicker
+                    Services="TermServices()"
+                    Value="picker.Selected"
+                    ValueChanged="picker.Select"
+                    Disabled="@(x => Entity.Data?.ServiceIds.Contains(x.Id) ?? false)"
+                    DisabledReason="already added"
+                    HelperText="Services are filtered by the Memory Verse's List's School Term"/>
+            </DialogPicker>
+            <ChildContent Context="serviceCtx">
+                <MudItem xs="12">
+                    <ServiceDisplay Id="serviceCtx.Id" AllowDeleting OnDelete="serviceCtx.Component.RemoveEntity"/>
+                </MudItem>
+            </ChildContent>
         </RelationshipListComponent>
     </MudItem>
     <MudItem xs="12" md="4">

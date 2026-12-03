@@ -1,0 +1,71 @@
+.picker-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.day {
+    min-height: 64px;
+    min-width: 0;
+    padding: 2px;
+    border-radius: var(--mud-default-borderradius);
+    background-color: var(--mud-palette-background-gray);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.day.out-of-month {
+    opacity: 0.4;
+}
+
+.day.today ::deep .day-number {
+    color: var(--mud-palette-primary);
+    font-weight: 700;
+}
+
+.service {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 2px 4px;
+    border: 2px solid transparent;
+    border-radius: var(--mud-default-borderradius);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: start;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.service:hover:not(:disabled),
+.service:focus-visible {
+    filter: brightness(1.15);
+    outline: none;
+    border-color: var(--mud-palette-text-primary);
+}
+
+.service.selected {
+    border-color: var(--mud-palette-primary);
+    box-shadow: 0 0 0 2px var(--mud-palette-primary);
+}
+
+.service.disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+}
+
+@media (max-width: 600px) {
+    .day {
+        min-height: 48px;
+    }
+
+    .service {
+        font-size: 0.65rem;
+        padding: 1px 2px;
+    }
+}
