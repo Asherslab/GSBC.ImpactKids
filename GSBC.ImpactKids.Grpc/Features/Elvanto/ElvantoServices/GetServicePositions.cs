@@ -12,15 +12,9 @@ public partial class ElvantoService
         "b4bead2d-2d49-4a39-8991-a81d97c10bf8"
     ];
 
+    // No service-type list: Production serves at whatever is on, Carols Night and conferences
+    // included, so every service with someone rostered in the department is on its roster.
     private const string ProductionDepartmentName = "Production Ministry";
-    private static readonly string[] ProductionServiceTypes =
-    [
-        "f891f318-bce8-11e0-9229-ea942707ad51",
-        "0af6997e-d142-11e0-9229-ea942707ad51",
-        "bb20e352-85d0-11e1-ab21-651537d68e43",
-        "af633ea0-fc44-4001-b2b7-7f4a71fb62a6",
-        "24c7388d-ad2f-4003-8e4d-013de102fbb8"
-    ];
 
     public async Task<ElvantoServicePositionsResponse> GetServicePositions(
         ServicePositionsRequest request,
@@ -29,9 +23,9 @@ public partial class ElvantoService
     {
         CancellationToken token = context.CancellationToken;
 
-        string   departmentName;
-        string[] serviceTypes;
-        DateTime endDate;
+        string    departmentName;
+        string[]? serviceTypes;
+        DateTime  endDate;
         switch (request.Rosters)
         {
             default:
@@ -42,7 +36,7 @@ public partial class ElvantoService
                 break;
             case Rosters.Production:
                 departmentName = ProductionDepartmentName;
-                serviceTypes = ProductionServiceTypes;
+                serviceTypes = null;
                 endDate = DateTime.Now.AddMonths(1).AddDays(7);
                 break;
         }
@@ -78,19 +72,27 @@ public partial class ElvantoService
             if (service.Volunteers?.Plan == null)
                 continue;
 
+            foreach (Plan plan in service.Volunteers.Plan.Where(x => x.Positions != null))
+            {
+                plan.Positions!.Position = plan.Positions.Position
+                    .Where(x =>
+                        x.Volunteers != null &&
+                        x.DepartmentName == departmentName
+                    )
+                    .ToList();
+            }
+
+            // without a service-type filter, only the services this department is actually on
+            if (serviceTypes == null && !service.Volunteers.Plan.Any(plan =>
+                    plan.Positions?.Position.Any(x => x.Volunteers!.Volunteer.FirstOrDefault()?.Person != null) ?? false))
+                continue;
+
             services.Add(service.Date ?? "N/A");
 
             foreach (Plan plan in service.Volunteers.Plan)
             {
                 if (plan.Positions == null)
                     continue;
-
-                plan.Positions.Position = plan.Positions.Position
-                    .Where(x =>
-                        x.Volunteers != null &&
-                        x.DepartmentName == departmentName
-                    )
-                    .ToList();
 
                 foreach (Position position in plan.Positions.Position)
                 {
