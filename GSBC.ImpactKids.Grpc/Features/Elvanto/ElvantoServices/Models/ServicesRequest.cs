@@ -15,8 +15,10 @@ public class ServicesRequest : IRequestMessage
     [JsonPropertyName("end")]
     public DateOnly End { get; set; }
 
+    // null asks for every service type
     [JsonPropertyName("service_types")]
-    public required string[] ServiceTypes { get; set; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string[]? ServiceTypes { get; set; }
 
     [JsonPropertyName("fields")]
     public required string[] Fields { get; set; }
